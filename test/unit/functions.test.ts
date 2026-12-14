@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import bookPayment from "../../functions/book-payment";
 import creditRefund from "../../functions/credit-refund";
 import invoiceOrder from "../../functions/invoice-order";
+import invoiceShippedOrder from "../../functions/invoice-shipped-order";
 import invoiceUnpaidOrder from "../../functions/invoice-unpaid-order";
 import ProcessDocuments from "../../functions/process-documents";
 import resolveDocument from "../../functions/resolve-document";
@@ -210,6 +211,53 @@ describe("orders on payment terms", () => {
     expect(store.documents[0]).toMatchObject({ sevdesk_status: "paid", booked_amount: 108.94 });
     expect(sevdesk.invoices()).toHaveLength(1);
     expect(sevdesk.bookings.map((booking) => booking.amount)).toEqual([50, 58.94]);
+  });
+
+  describe("terms counted from the first shipment", () => {
+    const placed = { ...terms, $app: { wholesale_desk: { terms: true, net_days: 30, due_from: "shipment", po_number: "PO-4711" } } };
+    const shipped = { ...placed, $app: { wholesale_desk: { ...placed.$app.wholesale_desk, date_due: "2026-12-25T10:00:00.000Z" } } };
+    const shipment = { id: "ship-1", order_id: terms.id, $event: { type: "shipment.created" } };
+
+    it("leaves the order alone when placed, and invoices it with its due date when it ships", async () => {
+      store.orders.set(terms.id, placed);
+      expect(await invoiceUnpaidOrder(request({ ...placed }))).toMatchObject({ skipped: expect.any(String) });
+      expect(store.documents).toHaveLength(0);
+
+      store.orders.set(terms.id, shipped);
+      expect(await invoiceShippedOrder(request(shipment))).toMatchObject({ started: expect.any(String) });
+      expect(store.documents).toMatchObject([{ key: `invoice:${terms.id}`, source: "shipment.created", status: "pending" }]);
+      expect(await runStarted()).toMatchObject([{ result: "created", number: "RE-1000" }]);
+      expect(sevdesk.invoices()).toMatchObject([{ status: "200", customerInternalNote: "100302 / PO PO-4711", timeToPay: 30 }]);
+
+      // A later shipment changes nothing
+      const second = { ...shipment, id: "ship-2", $event: { type: "shipment.updated" } };
+      expect(await invoiceShippedOrder(request(second))).toMatchObject({ skipped: expect.any(String) });
+      expect(store.runs).toHaveLength(0);
+      expect(store.documents).toHaveLength(1);
+      expect(sevdesk.invoices()).toHaveLength(1);
+    });
+
+    it("has Swell run the event again until Wholesale Desk has set the due date", async () => {
+      store.orders.set(terms.id, placed);
+      expect((await thrown(() => invoiceShippedOrder(request(shipment)))).message).toMatch(/no due date/);
+      expect(store.documents).toHaveLength(0);
+      expect(store.runs).toHaveLength(0);
+    });
+
+    it("invoices nothing on shipment for other orders, paid ones, other methods, or draft and canceled shipments", async () => {
+      // Terms with a due date from the start, invoiced when placed
+      expect(await invoiceShippedOrder(request(shipment))).toMatchObject({ skipped: expect.any(String) });
+      expect(await invoiceShippedOrder(request({ ...shipment, order_id: plain.id }))).toMatchObject({ skipped: expect.any(String) });
+      store.orders.set(terms.id, { ...shipped, paid: true });
+      expect(await invoiceShippedOrder(request(shipment))).toMatchObject({ skipped: expect.any(String) });
+      store.orders.set(terms.id, { ...shipped, billing: { ...shipped.billing, method: "card" } });
+      expect(await invoiceShippedOrder(request(shipment))).toMatchObject({ skipped: expect.any(String) });
+      store.orders.set(terms.id, shipped);
+      expect(await invoiceShippedOrder(request({ ...shipment, draft: true }))).toMatchObject({ skipped: expect.any(String) });
+      expect(await invoiceShippedOrder(request({ ...shipment, canceled: true }))).toMatchObject({ skipped: expect.any(String) });
+      expect(store.documents).toHaveLength(0);
+      expect(store.runs).toHaveLength(0);
+    });
   });
 });
 

@@ -370,6 +370,20 @@ function readRecipient(order: SwellRecord) {
   };
 }
 
+/** The due date Wholesale Desk writes on an order bought on payment terms, when it is a date */
+function termsDue(order: SwellRecord | undefined): string | undefined {
+  const due = order?.$app?.wholesale_desk?.date_due;
+  return typeof due === "string" && !Number.isNaN(Date.parse(due)) ? due : undefined;
+}
+
+/**
+ * True while an order's terms count from its first shipment and it has not shipped:
+ * Wholesale Desk writes `due_from: "shipment"` and sets `date_due` when the order ships
+ */
+export function awaitsShipment(order: SwellRecord | undefined): boolean {
+  return order?.$app?.wholesale_desk?.due_from === "shipment" && !termsDue(order);
+}
+
 /** What rules an order out before sevdesk is asked anything */
 export function checkOrder(order: SwellRecord): void {
   if (String(order.currency || "").toUpperCase() !== "EUR") {
@@ -489,7 +503,7 @@ export function buildInvoice(order: SwellRecord, options: BuildOptions): BuiltIn
   // Fields that Wholesale Desk writes on orders bought on payment terms, read when present
   const terms: SwellRecord = order.$app?.wholesale_desk || {};
   const po = String(terms.po_number ?? "").trim().slice(0, 60);
-  const due = typeof terms.date_due === "string" && !Number.isNaN(Date.parse(terms.date_due)) ? terms.date_due : undefined;
+  const due = termsDue(order);
   const destinationId = countryId(destination);
   const asCompany = Boolean(recipient.company || decision.vatNumber);
   const personName = recipient.person ? splitName(recipient.person) : undefined;

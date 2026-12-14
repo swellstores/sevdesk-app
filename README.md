@@ -27,6 +27,7 @@ Settings are separate for the store's test and live environments, and both start
 | --- | --- |
 | An order becomes paid | An invoice, and a booking for each of its payments |
 | An unpaid order is placed with a payment method listed under **Also invoice unpaid orders paid with these payment methods** | An open invoice. Each payment is booked on it when it arrives |
+| Such an order on terms counted from its first shipment ships | Its open invoice, due on the date the shipment set. Nothing when it's placed |
 | A payment of an invoiced order is refunded, in part or in full | A credit note for the invoice, and the booking of the payout |
 | A customer's first order | A contact. Later orders use it again |
 | **Create sevdesk invoice** on an order, or **Create sevdesk invoices** on selected orders | An invoice, paid or not |
@@ -54,14 +55,16 @@ sevdesk books a payment directly only on an account without a bank behind it: it
 Business customers who buy on payment terms pay after the invoice, with a manual payment method such as "net terms" under Settings → Payments in Swell. Such orders stay unpaid for weeks. To have them in sevdesk from the start, enter the method's ID under **Documents → Also invoice unpaid orders paid with these payment methods**.
 
 - An unpaid order with one of these methods gets its invoice when it is placed. It arrives in sevdesk as open.
+- An order whose terms count from its first shipment is invoiced when it ships instead: Wholesale Desk sets its due date with the first shipment, and the invoice gets that one. A later shipment changes nothing.
 - Each payment that is recorded on the order later is booked on the invoice when it arrives, also a partial one, as described under "Payments". The invoice is partly paid until the order is paid in full. A payment is never booked twice, and the order gets no second invoice when it becomes paid.
 - Orders with other methods are invoiced when they are paid, as before. With the setting empty, nothing changes.
 
-The app reads two fields that the Wholesale Desk app writes on terms orders, and works without them:
+The app reads three fields that the Wholesale Desk app writes on terms orders, and works without them:
 
 | Field on the order | On the invoice |
 | --- | --- |
 | `$app.wholesale_desk.date_due` | The due date: its day in German time, never before the invoice date. Without it, the payment term set in sevdesk |
+| `$app.wholesale_desk.due_from` | `"shipment"` while there is no `date_due` yet: the order isn't invoiced when placed. Wholesale Desk sets `date_due` when the first shipment is made, and the app invoices the order then |
 | `$app.wholesale_desk.po_number` | Beside the order number in sevdesk's reference field (Referenz/Bestellnummer), as "100302 / PO 4711". Up to 60 characters of it |
 
 ## Tax
@@ -166,7 +169,7 @@ E-mails to administrators are sent by the notification "sevdesk needs attention"
 | Settings | `settings/connection.json`, `documents.json`, `payments.json` | Token, switch, document options, payment accounts; **Test connection** and **Retry failed documents** |
 | Models | `models/documents.json`, `alerts.json`, `orders.json` | The ledger of documents; open alerts; a link from the order to its documents |
 | Views | `content/documents.json`, `content/orders.json` | The documents list and page; the order's tab and actions |
-| Event functions | `functions/invoice-order.ts`, `credit-refund.ts`, `invoice-unpaid-order.ts`, `book-payment.ts` | `order.paid`, `payment.refund.succeeded`, and for the methods under "Payment terms" `order.submitted` and `payment.succeeded`, only while the app is switched on. They write the document's record and start a run |
+| Event functions | `functions/invoice-order.ts`, `credit-refund.ts`, `invoice-unpaid-order.ts`, `invoice-shipped-order.ts`, `book-payment.ts` | `order.paid`, `payment.refund.succeeded`, and for the methods under "Payment terms" `order.submitted`, `shipment.created`/`shipment.updated` and `payment.succeeded`, only while the app is switched on. They write the document's record and start a run |
 | Workflow | `functions/process-documents.ts` | The one place where documents are worked on: for an event, a button, a bulk action, or the sweep |
 | Cron function | `functions/sweep.ts` | Every hour: starts a run for documents that still wait for sevdesk |
 | Actions | `functions/test-connection.ts`, `resolve-document.ts` | The two buttons that answer at once |
