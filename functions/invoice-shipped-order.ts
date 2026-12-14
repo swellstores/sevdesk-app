@@ -20,6 +20,11 @@ export const config: SwellConfig = {
  * Such an order is left alone when placed (functions/invoice-unpaid-order.ts) and invoiced
  * here, once it has one.
  */
+// Wholesale Desk sets the due date within seconds. An order that still has none an hour after the first failed
+// try (Wholesale Desk removed, or failing) is invoiced with the default terms: Swell switches off a function that
+// keeps failing, which would stop this for every order
+export const WAIT_MS = 60 * 60 * 1000;
+
 export default async function (req: SwellRequest) {
   return handleEvent(req, async (ctx) => {
     const orderId = req.data.order_id as string | undefined;
@@ -41,8 +46,12 @@ export default async function (req: SwellRequest) {
       return undefined;
     }
     if (awaitsShipment(order)) {
-      // Thrown, so Swell runs the event again once Wholesale Desk has had its turn
-      throw new Error(`Order ${order.number || orderId} has no due date from its shipment yet`);
+      const firstFailed = Date.parse(String(req.data.$event?.delivery?.date_first_failed ?? ""));
+      if (!(Date.now() - firstFailed > WAIT_MS)) {
+        // Thrown, so Swell runs the event again once Wholesale Desk has had its turn
+        throw new Error(`Order ${order.number || orderId} has no due date from its shipment yet`);
+      }
+      console.warn(`Order ${order.number || orderId} got no due date from its shipment within an hour: invoiced with the default terms`);
     }
     return claimInvoice(ctx, orderId, String(req.data.$event?.type || "shipment.created"), false);
   });

@@ -240,8 +240,14 @@ describe("orders on payment terms", () => {
     it("has Swell run the event again until Wholesale Desk has set the due date", async () => {
       store.orders.set(terms.id, placed);
       expect((await thrown(() => invoiceShippedOrder(request(shipment)))).message).toMatch(/no due date/);
+      const failedAt = (ms: number) => ({ ...shipment, $event: { ...shipment.$event, delivery: { attempts: 3, date_first_failed: new Date(Date.now() - ms).toISOString() } } });
+      expect((await thrown(() => invoiceShippedOrder(request(failedAt(50 * 60 * 1000))))).message).toMatch(/no due date/);
       expect(store.documents).toHaveLength(0);
       expect(store.runs).toHaveLength(0);
+
+      // An hour after the first failed try: invoiced with sevdesk's default term, so the function stops failing
+      await invoiceShippedOrder(request(failedAt(61 * 60 * 1000)));
+      expect(store.documents).toMatchObject([{ key: `invoice:${terms.id}` }]);
     });
 
     it("invoices nothing on shipment for other orders, paid ones, other methods, or draft and canceled shipments", async () => {

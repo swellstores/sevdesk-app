@@ -55,7 +55,7 @@ sevdesk books a payment directly only on an account without a bank behind it: it
 Business customers who buy on payment terms pay after the invoice, with a manual payment method such as "net terms" under Settings → Payments in Swell. Such orders stay unpaid for weeks. To have them in sevdesk from the start, enter the method's ID under **Documents → Also invoice unpaid orders paid with these payment methods**.
 
 - An unpaid order with one of these methods gets its invoice when it is placed. It arrives in sevdesk as open.
-- An order whose terms count from its first shipment is invoiced when it ships instead: Wholesale Desk sets its due date with the first shipment, and the invoice gets that one. A later shipment changes nothing.
+- An order whose terms count from its first shipment is invoiced when it ships instead: Wholesale Desk sets its due date with the first shipment, and the invoice gets that one. A later shipment changes nothing. An order that still has no due date an hour later gets the payment term set in sevdesk.
 - Each payment that is recorded on the order later is booked on the invoice when it arrives, also a partial one, as described under "Payments". The invoice is partly paid until the order is paid in full. A payment is never booked twice, and the order gets no second invoice when it becomes paid.
 - Orders with other methods are invoiced when they are paid, as before. With the setting empty, nothing changes.
 
