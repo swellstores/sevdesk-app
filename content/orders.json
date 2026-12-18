@@ -113,7 +113,7 @@
           "loading_label": "Starting…",
           "modal": {
             "title": "Create sevdesk invoices",
-            "description": "Creates an invoice in sevdesk for each selected order that has none yet, paid or not. An order that already has one gets no second one; a payment that came after its invoice is booked on it. Orders in other currencies than EUR are skipped. The results appear under Orders → sevdesk documents.",
+            "description": "Creates an invoice for each selected order that has none yet, paid or not. For an order that has one, books any payment that came after it. Orders in currencies other than EUR are skipped. The results appear under Orders → sevdesk documents.",
             "submit_label": "Create invoices"
           }
         }
@@ -128,10 +128,10 @@
           "label": "Create sevdesk invoice",
           "function": "process-documents",
           "loading_label": "Creating invoice…",
-          "hint": "Creates the invoice for this order in sevdesk now. If it has one, books a payment that came after it",
+          "hint": "If the order has one, books any payment that came after it",
           "modal": {
             "title": "Create sevdesk invoice",
-            "description": "Creates the invoice for this order in sevdesk now, whether or not the order is paid. If the order already has one, no second one is created; a payment that came after the invoice is booked on it.",
+            "description": "Creates the invoice whether or not the order is paid. If the order already has one, books any payment that came after it instead.",
             "submit_label": "Create invoice"
           }
         }

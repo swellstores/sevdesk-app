@@ -1,12 +1,12 @@
 {
   "label": "Documents",
-  "description": "How invoices and credit notes are created. A finalized document gets its number, its payment booking and its PDF at once, and cannot be changed or deleted afterwards. A draft has no number yet: review it in sevdesk, then finalize it there or in Swell. Start with drafts. The layout, the letterhead and the number ranges come from your sevdesk account. A taxed sale to another EU country is booked by the tax rate charged: German rates as German revenue, any other rate under the One-Stop-Shop. Choose Always under the One-Stop-Shop if you are registered for it.",
+  "description": "The layout, the letterhead and the number ranges come from your sevdesk account.",
   "fields": [
     {
       "id": "mode",
       "label": "Create documents as",
       "type": "select",
-      "description": "A finalized document gets its number, its payment is booked and its PDF is stored at once. It cannot be changed or deleted afterwards, only corrected. A draft has no number yet: review it in sevdesk, where it can still be edited or deleted, and finalize it there or in Swell. Start with drafts.",
+      "description": "A finalized document gets its number, payment booking and PDF at once, and cannot be changed or deleted afterwards, only corrected. A draft can still be edited in sevdesk; finalize it there or in Swell. Start with drafts.",
       "options": [
         {
           "value": "draft",
@@ -45,7 +45,7 @@
       "id": "oss",
       "label": "Sales to other EU countries",
       "type": "select",
-      "description": "Which sevdesk tax rule a taxed sale to another EU country gets. By the rate charged: German rates are booked as taxable revenue in Germany, any other rate under the One-Stop-Shop rules. Choose One-Stop-Shop if you are registered for it, so that a destination country whose rate equals a German one is booked correctly too.",
+      "description": "By the rate charged: German rates are booked as taxable revenue in Germany, any other rate under the One-Stop-Shop. Choose Always if you are registered for the One-Stop-Shop, so a country whose rate equals a German one is booked correctly too.",
       "options": [
         {
           "value": "auto",
@@ -63,22 +63,22 @@
       "id": "credit_notes",
       "label": "Create credit notes for refunds",
       "type": "toggle",
-      "description": "Each refund of an order that has a sevdesk invoice becomes a credit note for that invoice.",
+      "description": "Only for orders that have a sevdesk invoice",
       "default": true
     },
     {
       "id": "send_email",
       "label": "E-mail finalized documents to customers, with a link to the PDF",
       "type": "toggle",
-      "description": "Sends each finalized invoice and credit note to the customer, with a link to the PDF. The e-mail can be edited under Settings → Notifications. Drafts are not sent.",
+      "description": "Edit the e-mail under Settings → Notifications",
       "default": false
     },
     {
       "id": "unpaid_methods",
       "label": "Also invoice unpaid orders paid with these payment methods",
       "type": "tags",
-      "description": "The IDs of manual payment methods under Settings → Payments in Swell, for example a method for payment on account (net terms). An order with one of them gets its invoice when it is placed, not when it is paid, and each payment is booked on the invoice when it arrives, also in parts. The due date and the purchase order number come from Wholesale Desk when the order has them. Leave it empty to invoice orders only when they are paid.",
-      "placeholder": "The ID of a manual method, for example: net_terms",
+      "description": "IDs of manual payment methods under Settings → Payments, such as net terms. These orders are invoiced when placed, and each payment, also partial, is booked on the invoice when it arrives. The due date and purchase order number come from Wholesale Desk when the order has them.",
+      "placeholder": "For example: net_terms",
       "admin_span": 2
     }
   ]

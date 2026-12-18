@@ -1,6 +1,6 @@
 {
   "label": "Connection",
-  "description": "Connect your sevdesk account. In sevdesk, open Einstellungen → Benutzer, choose your user, and copy the API token. Paste it here, save, and choose Test connection.",
+  "description": "In sevdesk, open Einstellungen → Benutzer, choose your user and copy the API token.",
   "fields": [
     {
       "id": "api_token",
@@ -13,7 +13,6 @@
       "id": "company",
       "label": "Connected account",
       "type": "short_text",
-      "description": "Filled in by Test connection.",
       "admin_span": 2,
       "readonly": true,
       "placeholder": "Not tested yet"
@@ -24,13 +23,13 @@
       "type": "action",
       "function": "test-connection",
       "loading_label": "Testing…",
-      "hint": "Checks the saved API token with sevdesk and shows how the account and the payment accounts are set up"
+      "hint": "Checks the saved API token and shows the account and its payment accounts"
     },
     {
       "id": "enabled",
       "label": "Create documents automatically for paid orders and refunds",
       "type": "toggle",
-      "description": "While this is on, an invoice is created in sevdesk when an order is paid, and a credit note when a payment is refunded. Orders in other currencies than EUR are skipped.",
+      "description": "Orders in currencies other than EUR are skipped.",
       "default": false
     }
   ],
@@ -40,10 +39,10 @@
       "label": "Retry failed documents",
       "function": "process-documents",
       "loading_label": "Starting…",
-      "hint": "Tries again to create every document listed under Needs attention",
+      "hint": "Retries every document under Needs attention",
       "modal": {
         "title": "Retry failed documents",
-        "description": "Tries again to create every invoice and credit note that is listed under Orders → sevdesk documents → Needs attention, and finishes the ones that were interrupted. Use it after you corrected what stopped them, for example the API token. A document that exists in sevdesk is never created twice.",
+        "description": "Retries every invoice and credit note under Orders → sevdesk documents → Needs attention, and finishes the ones that were interrupted. A document that exists in sevdesk is never created twice.",
         "submit_label": "Retry"
       }
     }
